@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard | Ground</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Segoe+UI">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI", Arial;
+    background:#f1f5f9;
+}
+
+/* Header */
+.header{
+    background:#0f172a;
+    color:white;
+    padding:20px 35px;
+}
+.header h1{margin:0;font-size:22px;}
+.header p{margin:5px 0 0;color:#cbd5f5;}
+
+/* Filters */
+.filters{
+    background:white;
+    margin:20px 35px;
+    padding:20px;
+    border-radius:12px;
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    box-shadow:0 6px 18px rgba(0,0,0,0.06);
+}
+.filter-box label{
+    font-size:13px;
+    font-weight:600;
+    color:#475569;
+}
+.filter-box input,
+.filter-box select{
+    margin-top:6px;
+    padding:9px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+}
+.apply-btn{
+    padding:10px 18px;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+/* KPI */
+.kpi-grid{
+    margin:25px 35px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+.kpi{
+    background:white;
+    padding:22px;
+    border-radius:14px;
+    box-shadow:0 10px 22px rgba(0,0,0,0.07);
+}
+.kpi span{font-size:14px;color:#64748b;}
+.kpi h2{margin-top:10px;font-size:26px;}
+.info h2{color:#2563eb;}
+.success h2{color:#16a34a;}
+.warning h2{color:#f59e0b;}
+.danger h2{color:#dc2626;}
+
+/* Charts */
+.charts{
+    margin:30px 35px;
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:25px;
+}
+.chart-card{
+    background:white;
+    padding:18px;
+    border-radius:14px;
+    box-shadow:0 8px 18px rgba(0,0,0,0.06);
+    height:320px;
+}
+.chart-card h3{
+    font-size:15px;
+    margin-bottom:10px;
+    color:#334155;
+}
+.chart-card canvas{
+    max-height:240px;
+}
+
+/* Table */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #e5e7eb;
+    padding:8px;
+    text-align:center;
+    font-size:13px;
+}
+th{
+    background:#f8fafc;
+    font-weight:700;
+}
+
+@media(max-width:1000px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .charts{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <h1>Admin – Work Dashboard</h1>
+    <p>User, ring & date-range wise performance</p>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+    <div class="filter-box">
+        <label>From Date</label><br>
+        <input type="date" id="fromDate">
+    </div>
+    <div class="filter-box">
+        <label>To Date</label><br>
+        <input type="date" id="toDate">
+    </div>
+    <div class="filter-box">
+        <label>Network Ring</label><br>
+        <select id="ring">
+            <option value="all">All Rings</option>
+            <option value="Core">Core</option>
+            <option value="Aggregate">Aggregate</option>
+            <option value="Access">Access</option>
+        </select>
+    </div>
+    <div class="filter-box">
+        <label>User</label><br>
+        <select id="userFilter">
+            <option value="all">All Users</option>
+        </select>
+    </div>
+    <div class="filter-box" style="align-self:flex-end;">
+        <button class="apply-btn" id="applyFilterBtn">Apply Filter</button>
+    </div>
+</div>
+
+<!-- KPI -->
+<div class="kpi-grid">
+    <div class="kpi info"><span>T&D</span><h2 id="tsd">0</h2></div>
+    <div class="kpi info"><span>TAR</span><h2 id="tar">0</h2></div>
+    <div class="kpi info"><span>CC</span><h2 id="cc">0</h2></div>
+    <div class="kpi"><span>Chambers</span><h2 id="chambers">0</h2></div>
+    <div class="kpi danger"><span>Overlap</span><h2 id="overlap">0</h2></div>
+    <div class="kpi warning"><span>Non-Overlap</span><h2 id="nonoverlap">0</h2></div>
+    <div class="kpi info"><span>HDD</span><h2 id="hdd">0</h2></div>
+    <div class="kpi success"><span>OT</span><h2 id="ot">0</h2></div>
+</div>
+
+<!-- CHARTS -->
+<div class="charts">
+    <div class="chart-card">
+        <h3>Work Metrics by Ring</h3>
+        <canvas id="barCanvas"></canvas>
+    </div>
+    <div class="chart-card">
+        <h3>Ring Contribution</h3>
+        <canvas id="pieCanvas"></canvas>
+    </div>
+</div>
+
+<!-- TABLE -->
+<div class="chart-card" style="margin:35px;height:auto;">
+    <h3>User Work Entries</h3>
+    <table id="adminTable">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>User</th>
+                <th>Ring</th>
+                <th>T&D</th>
+                <th>TAR</th>
+                <th>CC</th>
+                <th>Chambers</th>
+                <th>Overlap</th>
+                <th>Non-Overlap</th>
+                <th>HDD</th>
+                <th>OT</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+let barChart = null;
+let pieChart = null;
+
+const fromDate = document.getElementById("fromDate");
+const toDate = document.getElementById("toDate");
+const ring = document.getElementById("ring");
+const user = document.getElementById("userFilter");
+const barCanvas = document.getElementById("barCanvas");
+const pieCanvas = document.getElementById("pieCanvas");
+
+/* Load users */
+fetch("fetch_users.php")
+.then(res => res.json())
+.then(users => {
+    users.forEach(u => {
+        const opt = document.createElement("option");
+        opt.value = u.id;
+        opt.textContent = u.username;
+        user.appendChild(opt);
+    });
+});
+
+/* Apply Filter */
+document.getElementById("applyFilterBtn").addEventListener("click", () => {
+    if(!fromDate.value || !toDate.value){
+        alert("Please select From and To dates");
+        return;
+    }
+    loadDashboard();
+    loadTable();
+});
+
+/* KPI + Charts */
+function loadDashboard(){
+    fetch(`fetch_daily.php?from=${fromDate.value}&to=${toDate.value}&ring=${ring.value}&user_id=${user.value}`)
+    .then(r=>r.json())
+    .then(d=>{
+        tsd.innerText=d.tsd||0;
+        tar.innerText=d.tar||0;
+        cc.innerText=d.cc||0;
+        chambers.innerText=d.chambers||0;
+        overlap.innerText=d.overlap||0;
+        nonoverlap.innerText=d.non_overlap||0;
+        hdd.innerText=d.hdd||0;
+        ot.innerText=d.ot||0;
+    });
+
+    fetch(`fetch_ring_chart.php?from=${fromDate.value}&to=${toDate.value}&user_id=${user.value}`)
+    .then(r=>r.json())
+    .then(drawCharts);
+}
+
+/* Charts */
+function drawCharts(data){
+    if(barChart) barChart.destroy();
+    if(pieChart) pieChart.destroy();
+
+    const labels = data.map(x=>x.network_ring);
+    const values = data.map(x=>Number(x.tsd));
+
+    /* BAR CHART – single corporate color */
+    barChart = new Chart(barCanvas,{
+        type:"bar",
+        data:{
+            labels,
+            datasets:[{
+                label:"TSD (Meters)",
+                data:values,
+                backgroundColor:"#2563eb",
+                borderRadius:8,
+                barThickness:32
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{legend:{display:false}},
+            scales:{
+                x:{grid:{display:false}},
+                y:{grid:{color:"#e5e7eb"}}
+            }
+        }
+    });
+
+    /* PIE / DOUGHNUT – different colors */
+    pieChart = new Chart(pieCanvas,{
+        type:"doughnut",
+        data:{
+            labels,
+            datasets:[{
+                data:values,
+                backgroundColor:[
+                    "#2563eb", // Core
+                    "#16a34a", // Aggregate
+                    "#f59e0b"  // Access
+                ],
+                borderWidth:2
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            cutout:"70%",
+            plugins:{
+                legend:{
+                    position:"bottom",
+                    labels:{boxWidth:12,padding:15}
+                }
+            }
+        }
+    });
+}
+
+/* Table */
+function loadTable(){
+    fetch(`fetch_admin_entries.php?from=${fromDate.value}&to=${toDate.value}&ring=${ring.value}&user_id=${user.value}`)
+    .then(r=>r.json())
+    .then(rows=>{
+        const tb=document.querySelector("#adminTable tbody");
+        tb.innerHTML="";
+        if(!rows.length){
+            tb.innerHTML="<tr><td colspan='11'>No data found</td></tr>";
+            return;
+        }
+        rows.forEach(r=>{
+            tb.innerHTML+=`
+            <tr>
+                <td>${r.work_date}</td>
+                <td>${r.username}</td>
+                <td>${r.network_ring}</td>
+                <td>${r.tsd}</td>
+                <td>${r.tar}</td>
+                <td>${r.cc}</td>
+                <td>${r.chambers}</td>
+                <td>${r.overlap}</td>
+                <td>${r.non_overlap}</td>
+                <td>${r.hdd}</td>
+                <td>${r.ot}</td>
+            </tr>`;
+        });
+    });
+}
+</script>
+
+</body>
+</html>

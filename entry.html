@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User Entry | Ground</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI", Arial;
+    background:#f1f5f9;
+}
+.header{
+    background:#0f172a;
+    color:white;
+    padding:20px 35px;
+}
+.header h1{margin:0;font-size:22px;}
+.header p{margin:5px 0 0;color:#cbd5f5;}
+.container{
+    margin:25px 35px;
+}
+
+/* Form */
+.form-card{
+    background:white;
+    padding:25px;
+    border-radius:14px;
+    box-shadow:0 10px 22px rgba(0,0,0,0.07);
+}
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+}
+.form-group label{
+    font-size:13px;
+    font-weight:600;
+    color:#334155;
+}
+.form-group input,
+.form-group select{
+    width:100%;
+    padding:8px;
+    margin-top:5px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+}
+button{
+    margin-top:20px;
+    padding:12px 20px;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+}
+.save-btn{background:#2563eb;color:white;}
+.edit-btn{background:#16a34a;color:white;padding:5px 8px;border-radius:6px;}
+.delete-btn{background:#dc2626;color:white;padding:5px 8px;border-radius:6px;}
+
+/* Table */
+.table-card{
+    margin-top:35px;
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 10px 22px rgba(0,0,0,0.07);
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #e5e7eb;
+    padding:8px;
+    text-align:center;
+    font-size:13px;
+}
+th{background:#f8fafc;font-weight:700;}
+
+@media(max-width:1000px){
+    .form-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:600px){
+    .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>User Entry Dashboard</h1>
+    <p>Add, edit, and manage your daily work</p>
+</div>
+
+<div class="container">
+
+<!-- ENTRY FORM -->
+<div class="form-card">
+<h3 id="formTitle">Add New Entry</h3>
+
+<form id="entryForm">
+<div class="form-grid">
+
+<div class="form-group">
+<label>Date</label>
+<input type="date" name="work_date" required>
+</div>
+
+<div class="form-group">
+<label>Network Ring</label>
+<select name="network_ring" required>
+<option value="">Select</option>
+<option value="Core">Core</option>
+<option value="Aggregate">Aggregate</option>
+<option value="Access">Access</option>
+</select>
+</div>
+
+<div class="form-group"><label>T&D</label><input type="number" name="tsd" required></div>
+<div class="form-group"><label>TAR</label><input type="number" name="tar" required></div>
+<div class="form-group"><label>CC</label><input type="number" name="cc" required></div>
+<div class="form-group"><label>Chambers</label><input type="number" name="chambers" required></div>
+<div class="form-group"><label>Overlap</label><input type="number" name="overlap" required></div>
+<div class="form-group"><label>Non-Overlap</label><input type="number" name="non_overlap" required></div>
+<div class="form-group"><label>HDD</label><input type="number" name="hdd" required></div>
+<div class="form-group"><label>OT</label><input type="number" name="ot" required></div>
+
+</div>
+<button type="submit" class="save-btn" id="submitBtn">Save Entry</button>
+</form>
+</div>
+
+<!-- TABLE -->
+<div class="table-card">
+<h3>My Past Entries</h3>
+
+<table id="entriesTable">
+<thead>
+<tr>
+<th>Date</th>
+<th>Ring</th>
+<th>T&D</th>
+<th>TAR</th>
+<th>CC</th>
+<th>Chambers</th>
+<th>Overlap</th>
+<th>Non-Overlap</th>
+<th>HDD</th>
+<th>OT</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+let editingId = null;
+const form = document.getElementById("entryForm");
+const tbody = document.querySelector("#entriesTable tbody");
+const btn = document.getElementById("submitBtn");
+const title = document.getElementById("formTitle");
+
+/* Load Entries */
+function loadEntries(){
+    fetch("fetch_user_entries.php")
+    .then(res=>res.json())
+    .then(data=>{
+        tbody.innerHTML="";
+        if(data.length===0){
+            tbody.innerHTML="<tr><td colspan='11'>No entries found</td></tr>";
+            return;
+        }
+        data.forEach(row=>{
+            tbody.innerHTML+=`
+            <tr>
+                <td>${row.work_date}</td>
+                <td>${row.network_ring}</td>
+                <td>${row.tsd}</td>
+                <td>${row.tar}</td>
+                <td>${row.cc}</td>
+                <td>${row.chambers}</td>
+                <td>${row.overlap}</td>
+                <td>${row.non_overlap}</td>
+                <td>${row.hdd}</td>
+                <td>${row.ot}</td>
+                <td>
+                    <button class="edit-btn" onclick='editEntry(${JSON.stringify(row)})'>Edit</button>
+                    <button class="delete-btn" onclick="deleteEntry(${row.id})">Delete</button>
+                </td>
+            </tr>`;
+        });
+    });
+}
+
+/* Edit Entry */
+function editEntry(row){
+    editingId = row.id;
+    form.work_date.value = row.work_date;
+    form.network_ring.value = row.network_ring;
+    form.tsd.value = row.tsd;
+    form.tar.value = row.tar;
+    form.cc.value = row.cc;
+    form.chambers.value = row.chambers;
+    form.overlap.value = row.overlap;
+    form.non_overlap.value = row.non_overlap;
+    form.hdd.value = row.hdd;
+    form.ot.value = row.ot;
+    btn.innerText = "Update Entry";
+    title.innerText = "Edit Entry";
+}
+
+/* Delete Entry */
+function deleteEntry(id){
+    if(!confirm("Delete this entry?")) return;
+    const fd=new FormData();
+    fd.append("id",id);
+    fetch("delete_entry.php",{method:"POST",body:fd})
+    .then(()=>loadEntries());
+}
+
+/* Save / Update */
+form.addEventListener("submit",function(e){
+    e.preventDefault();
+    const fd=new FormData(form);
+    let url="save_entry.php";
+    if(editingId){
+        fd.append("id",editingId);
+        url="update_entry.php";
+    }
+    fetch(url,{method:"POST",body:fd})
+    .then(res=>res.json())
+    .then(()=>{
+        form.reset();
+        editingId=null;
+        btn.innerText="Save Entry";
+        title.innerText="Add New Entry";
+        loadEntries();
+    });
+});
+
+/* Initial load */
+loadEntries();
+</script>
+
+</body>
+</html>

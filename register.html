@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register | Ground Tracker</title>
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <h2>Create User Account</h2>
+        <p class="subtitle">User registration only</p>
+
+        <form action="register.php" method="post">
+
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Enter email" required>
+            </div>
+
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Choose username" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create password" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Register</button>
+        </form>
+
+        <p class="footer-text">
+            Admin accounts are restricted
+        </p>
+
+        <p class="switch-text">
+            Already have an account?
+            <a href="login.html">Login</a>
+        </p>
+
+    </div>
+</div>
+
+</body>
+</html>

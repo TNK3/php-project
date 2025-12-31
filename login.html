@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ground Tracker | Login</title>
+<link rel="stylesheet" href="auth.css">
+</head>
+<body>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+
+        <h2>Ground Team Work Tracker</h2>
+        <p class="subtitle">Login to continue</p>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button id="loginTab" class="tab active">Login</button>
+
+            <!-- ✅ Redirect Register -->
+            <button class="tab" onclick="goRegister()">Register</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" action="login.php" method="post">
+
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" name="username" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Login</button>
+        </form>
+
+        <p class="note">
+            Admin account is created by system only
+        </p>
+
+    </div>
+</div>
+
+<script>
+function goRegister(){
+    window.location.href = "register.html";
+}
+</script>
+
+</body>
+</html>
